@@ -1,0 +1,96 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ----------------------------------
+// Department
+// ----------------------------------
+
+model Department {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique @db.VarChar(100)
+  description String?  @db.VarChar(500)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  employees Employee[]
+
+  departmentTransfersFrom EmployeeDepartmentHistory[] @relation("FromDepartment")
+  departmentTransfersTo   EmployeeDepartmentHistory[] @relation("ToDepartment")
+}
+
+// ----------------------------------
+// Role
+// ----------------------------------
+
+model Role {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique @db.VarChar(100)
+  description String?  @db.VarChar(500)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  employees Employee[]
+}
+
+// ----------------------------------
+// Employee
+// ----------------------------------
+
+model Employee {
+  id       Int      @id @default(autoincrement())
+  name     String   @db.VarChar(150)
+  email    String   @unique @db.VarChar(255)
+  phone    String?  @db.VarChar(30)
+  salary   Decimal  @db.Decimal(12, 2)
+  hireDate DateTime @db.Date
+  isActive Boolean  @default(true)
+
+  departmentId Int
+  roleId       Int
+
+  department Department @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  departmentHistory EmployeeDepartmentHistory[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([departmentId])
+  @@index([roleId])
+}
+
+// ----------------------------------
+// Employee Department History
+// ----------------------------------
+
+model EmployeeDepartmentHistory {
+  id               Int      @id @default(autoincrement())
+  employeeId       Int
+  fromDepartmentId Int?
+  toDepartmentId   Int
+  effectiveDate    DateTime @default(now())
+  reason           String?  @db.VarChar(500)
+  createdAt        DateTime @default(now())
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+
+  fromDepartment Department? @relation("FromDepartment", fields: [fromDepartmentId], references: [id], onDelete: Restrict)
+  toDepartment   Department  @relation("ToDepartment", fields: [toDepartmentId], references: [id], onDelete: Restrict)
+
+  @@index([employeeId, effectiveDate])
+  @@index([fromDepartmentId])
+  @@index([toDepartmentId])
+}
