@@ -4,7 +4,8 @@ import departmentRoutes from "./modules/department/department.routes.js"
 import { errorMiddleware } from "./middlewares/error.middleware.js";
 import { requestLogger } from "./middlewares/logger.middleware.js";
 import employeeRoutes from "./modules/employee/employee.route.js";
-import roleRoutes from "./modules/role/role.route.js"
+import roleRoutes from "./modules/role/role.route.js";
+import userRoutes from "./modules/user/user.route.js";
 
 const app = express();
 
@@ -25,6 +26,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/v1/department", departmentRoutes);
 app.use("/api/v1/employee", employeeRoutes);
 app.use("/api/v1/role", roleRoutes);
+app.use("/api/v1/user", userRoutes);    
 
 
 
