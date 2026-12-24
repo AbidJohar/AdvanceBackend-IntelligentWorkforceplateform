@@ -550,14 +550,6 @@ export type EmployeeDepartmentHistoryUncheckedUpdateManyWithoutEmployeeNestedInp
   deleteMany?: Prisma.EmployeeDepartmentHistoryScalarWhereInput | Prisma.EmployeeDepartmentHistoryScalarWhereInput[]
 }
 
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type EmployeeDepartmentHistoryCreateWithoutFromDepartmentInput = {
   effectiveDate?: Date | string
   reason?: string | null
