@@ -1,4 +1,3 @@
-
 import type { Request, Response, NextFunction } from "express";
 
 import { employeeService } from "./employee.service.js";
@@ -78,8 +77,8 @@ export class EmployeeController {
     }
   }
 
-  // Delete employee
-  async delete(req: Request, res: Response, next: NextFunction) {
+  // Deactivate employee
+  async deactivate(req: Request, res: Response, next: NextFunction) {
     try {
       const id = Number(req.params.id);
 
@@ -87,11 +86,33 @@ export class EmployeeController {
         throw new ApiError(400, "Invalid employee ID");
       }
 
-      await employeeService.deleteEmployee(id);
+      const employee = await employeeService.deactivateEmployee(id);
 
       return res.status(200).json({
         success: true,
-        message: "Employee deleted successfully",
+        message: "Employee deactivated successfully",
+        data: employee,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  // Reactivate employee
+  async reactivate(req: Request, res: Response, next: NextFunction) {
+    try {
+      const id = Number(req.params.id);
+
+      if (!Number.isInteger(id) || id <= 0) {
+        throw new ApiError(400, "Invalid employee ID");
+      }
+
+      const employee = await employeeService.reactivateEmployee(id);
+
+      return res.status(200).json({
+        success: true,
+        message: "Employee reactivated successfully",
+        data: employee,
       });
     } catch (error) {
       next(error);

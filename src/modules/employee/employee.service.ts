@@ -1,4 +1,3 @@
-
 import { ApiError } from "../../utils/AppErrors.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 
@@ -88,11 +87,26 @@ class EmployeeService {
     return employeeRepository.update(id, updateData);
   }
 
-  // Delete employee
-  async deleteEmployee(id: number) {
-    await this.getEmployeeById(id);
+  // Deactivate employee
+  async deactivateEmployee(id: number) {
+    const employee = await this.getEmployeeById(id);
 
-    return employeeRepository.delete(id);
+    if (!employee.isActive) {
+      throw new ApiError(409, "Employee is already deactivated");
+    }
+
+    return employeeRepository.deactivate(id);
+  }
+
+  // Reactivate employee
+  async reactivateEmployee(id: number) {
+    const employee = await this.getEmployeeById(id);
+
+    if (employee.isActive) {
+      throw new ApiError(409, "Employee is already active");
+    }
+
+    return employeeRepository.reactivate(id);
   }
 }
 

@@ -3,6 +3,7 @@ import { Router } from "express";
 
 import { employeeController } from "./employee.controller.js";
 import { validate } from "../../middlewares/validate.js";
+import { authenticate } from "../../middlewares/auth.middleware.js";
 
 import {
   createEmployeeSchema,
@@ -39,10 +40,16 @@ router.patch(
   (req, res, next) => employeeController.update(req, res, next)
 );
 
-// Delete employee
-router.delete(
-  "/delete-employee/:id",
-  (req, res, next) => employeeController.delete(req, res, next)
+router.patch(
+  "/:id/deactivate",
+  authenticate,
+  employeeController.deactivate
+);
+
+router.patch(
+  "/:id/reactivate",
+  authenticate,
+  employeeController.reactivate
 );
 
 export default router;

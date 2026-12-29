@@ -42,6 +42,14 @@ export const errorMiddleware = (
       });
     }
 
+    if (error.code === "P2003") {
+  return res.status(409).json({
+    success: false,
+    message:
+      "Cannot delete this record because it is referenced by another record.",
+  });
+}
+
     // Requested record not found
     if (error.code === "P2025") {
       return res.status(404).json({

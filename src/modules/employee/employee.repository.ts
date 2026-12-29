@@ -55,10 +55,71 @@ class EmployeeRepository {
     });
   }
 
-  // Delete employee
-  async delete(id: number) {
-    return prisma.employee.delete({
+  // Deactivate employee
+  async deactivate(id: number) {
+    return prisma.$transaction(async (tx) => {
+
+      // Deactivate employee
+      const employee = await tx.employee.update({
+        where: { id },
+        data: {
+          isActive: false,
+        },
+        include: {
+          department: true,
+          role: true,
+        },
+      });
+
+      // Find associated user account
+      const user = await tx.user.findUnique({
+        where: {
+          employeeId: id,
+        },
+        select: {
+          id: true,
+        },
+      });
+
+      if (user) {
+
+        // Deactivate user account
+        await tx.user.update({
+          where: {
+            id: user.id,
+          },
+          data: {
+            isActive: false,
+          },
+        });
+
+        // Revoke all active refresh tokens
+        await tx.refreshToken.updateMany({
+          where: {
+            userId: user.id,
+            revokedAt: null,
+          },
+          data: {
+            revokedAt: new Date(),
+          },
+        });
+      }
+
+      return employee;
+    });
+  }
+
+  // Reactivate employee
+  async reactivate(id: number) {
+    return prisma.employee.update({
       where: { id },
+      data: {
+        isActive: true,
+      },
+      include: {
+        department: true,
+        role: true,
+      },
     });
   }
 }
