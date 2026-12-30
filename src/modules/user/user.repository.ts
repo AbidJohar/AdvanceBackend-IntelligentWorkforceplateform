@@ -32,6 +32,22 @@ export class UserRepository {
     });
   }
 
+  // Get user authentication status
+async findAuthStatusById(id: number) {
+  return prisma.user.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      isActive: true,
+      employee: {
+        select: {
+          isActive: true,
+        },
+      },
+    },
+  });
+}
+
   // Create user
   async create(data: Prisma.UserCreateInput) {
     return prisma.user.create({

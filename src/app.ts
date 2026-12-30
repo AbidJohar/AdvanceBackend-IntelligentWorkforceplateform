@@ -2,21 +2,21 @@
 import express from "express";
 import departmentRoutes from "./modules/department/department.routes.js"
 import { errorMiddleware } from "./middlewares/error.middleware.js";
-import { requestLogger } from "./middlewares/logger.middleware.js";
 import employeeRoutes from "./modules/employee/employee.route.js";
 import roleRoutes from "./modules/role/role.route.js";
 import userRoutes from "./modules/user/user.route.js";
 import authRoutes from "./modules/auth/auth.routes.js";
-import cookieParser from "cookie-parser";
+import { configureSecurity } from "./middlewares/security/security.js";
+import { httpLogger } from "./middlewares/logger.middleware.js";
 
 const app = express();
 
-// Global middleware
-app.use(express.json());
-app.use(cookieParser());
-app.use(requestLogger);
 
-// Health endpoint
+//______________(  Configure security and logger )________________
+configureSecurity(app);
+app.use(httpLogger);
+
+//______________(  Health endpoint   )________________
 app.get("/api/health", (req, res) => {
   res.status(200).json({
     success: true,
